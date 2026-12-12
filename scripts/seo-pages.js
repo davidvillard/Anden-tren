@@ -143,7 +143,7 @@ function sucesoPage(s, actualizado) {
     <a class="btn" href="/">Buscar mi tren</a>
   </div></div></section>`;
   return {
-    path, priority: s.activo ? "0.9" : "0.6", freq: s.activo ? "always" : "weekly",
+    path, priority: s.activo ? "0.9" : "0.6", freq: s.activo ? "always" : "weekly", lastmod: s.ultimaNovedad || s.inicio,
     html: shell({ path, title: `${title} · Andén`, description, ogType: "article", body,
       jsonld: [article, faqLd(qs), crumbs([["Inicio", "/"], parent, [s.lugar, path]])],
       scripts: ["/assets/js/sucesos.js"] }),

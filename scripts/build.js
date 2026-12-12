@@ -123,17 +123,25 @@ try {
 }
 for (const p of seoPages({ sucesos, redes, lineas, live: avisos, horarios })) {
   await writePage(p.path, p.html, p.og);
-  sitemap.push({ path: p.path, priority: p.priority, freq: p.freq });
+  sitemap.push({ path: p.path, priority: p.priority, freq: p.freq, lastmod: p.lastmod });
 }
 
 // Versiones en inglés y catalán (/en/, /ca/) de todas las páginas traducibles
 const traducidas = await traducirSitio({ OUT, ROOT, SITE_URL, sitemap });
 console.log(`Traducciones: ${traducidas} páginas en inglés y catalán`);
 
-const today = new Date().toISOString().slice(0, 10);
+// El sitemap lleva solo las páginas en español que merecen buscarse. Las fichas de horario
+// (/horario/<número>), las traducciones (/en/, /ca/) y las páginas legales se siguen publicando
+// y enlazando, pero fuera del sitemap: con miles de fichas casi iguales, Google no llegaba a
+// rastrear las páginas que importan.
+const FUERA_DEL_SITEMAP = /^\/(en|ca)(\/|$)|^\/horario\/|^\/(aviso-legal|privacidad|cookies|accesibilidad)$/;
+const enSitemap = sitemap.filter((p) => !FUERA_DEL_SITEMAP.test(p.path));
+// <lastmod> solo cuando se sabe cuándo cambió la página (sucesos e incidencias): poner la fecha
+// de publicación en todas hace que Google deje de hacer caso a ese dato.
+const lastmod = (p) => (p.lastmod && !Number.isNaN(Date.parse(p.lastmod)) ? `<lastmod>${new Date(p.lastmod).toISOString().slice(0, 10)}</lastmod>` : "");
 await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemap.sort((a, b) => a.path.localeCompare(b.path)).map((p) => `  <url><loc>${SITE_URL}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${p.freq}</changefreq><priority>${p.priority}</priority></url>`).join("\n")}
+${enSitemap.sort((a, b) => a.path.localeCompare(b.path)).map((p) => `  <url><loc>${SITE_URL}${p.path}</loc>${lastmod(p)}<changefreq>${p.freq}</changefreq><priority>${p.priority}</priority></url>`).join("\n")}
 </urlset>
 `);
 await writeFile(join(OUT, "robots.txt"), `User-agent: *
@@ -143,4 +151,4 @@ Disallow: /api/
 Sitemap: ${SITE_URL}/sitemap.xml
 `);
 
-console.log(`Build listo en dist/ · ${sitemap.length} páginas · ${SITE_URL}${GTM ? " · Tag Manager " + GTM : ""}${GSC ? " · Search Console verificado" : ""}`);
+console.log(`Build listo en dist/ · ${sitemap.length} páginas (${enSitemap.length} en el sitemap) · ${SITE_URL}${GTM ? " · Tag Manager " + GTM : ""}${GSC ? " · Search Console verificado" : ""}`);
