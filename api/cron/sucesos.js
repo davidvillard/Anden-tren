@@ -26,6 +26,7 @@ const recorta = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : 
 
 const MIN_INTERVAL_MS = Number(process.env.GEMINI_MIN_INTERVAL_MIN || 10) * 60_000;
 const QUOTA_PAUSE_MS = 60 * 60_000; // si se agota el cupo gratuito, se espera una hora
+const REDEPLOY_MIN_MS = 6 * 60 * 60_000; // como mucho un redeploy automático cada 6 h
 // Noticias ya vistas: huella corta del enlace → minuto en que se vio. Se guardan 3 días
 // (las noticias se buscan de las últimas 48 h). Antes se guardaba la dirección entera de
 // Google News durante 7 días y la lista pasaba de 1 MB: leerla y escribirla cada 5 minutos
@@ -151,13 +152,14 @@ async function run(now) {
   }
 
   // Si han cambiado las cifras o los avisos por tema, se vuelve a publicar la web
-  // para que las páginas que lee Google lleven el dato nuevo (como mucho cada 15 min).
-  // Un cambio que llega antes de esos 15 min queda pendiente para la siguiente revisión.
+  // para que las páginas que lee Google lleven el dato nuevo (como mucho cada 6 h: cada
+  // deploy ocupa espacio en Vercel y los visitantes ya ven los datos en directo).
+  // Un cambio que llega antes de esas 6 h queda pendiente para la siguiente revisión.
   const yaPendiente = process.env.DEPLOY_HOOK_URL ? Boolean(await getJSON(KEY_PENDING_DEPLOY)) : false;
   const pendiente = changes.length || temasCambian || yaPendiente;
   if (pendiente && process.env.DEPLOY_HOOK_URL) {
     const lastDeploy = (await getJSON(KEY_LAST_DEPLOY)) || 0;
-    if (now - lastDeploy > 15 * 60_000) {
+    if (now - lastDeploy > REDEPLOY_MIN_MS) {
       try {
         await fetch(process.env.DEPLOY_HOOK_URL, { method: "POST", signal: AbortSignal.timeout(10_000) });
         await setJSON(KEY_LAST_DEPLOY, now.getTime());

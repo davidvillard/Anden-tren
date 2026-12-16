@@ -41,7 +41,7 @@ El resultado se guarda en Upstash Redis y se sirve en `GET /api/sucesos`. Si Red
 | `GEMINI_API_KEY` | Extracción de cifras con Gemini (gratis, sin facturación vinculada) | Para la actualización automática |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (las crea Vercel al conectarlo) | Para la actualización automática |
 | `CRON_SECRET` | Contraseña que protege `/api/cron/sucesos` | Para la actualización automática |
-| `DEPLOY_HOOK_URL` | Republica la web cuando cambian las cifras, para que Google las vea | Recomendada |
+| `DEPLOY_HOOK_URL` | Republica la web cuando cambian las cifras, para que Google las vea (como mucho cada 6 h) | Recomendada |
 | `SITE_URL` | Dominio público | Recomendada |
 | `GA_MEASUREMENT_ID` | Google Analytics 4 (`G-...`) | No |
 | `GSC_VERIFICATION` | Código de verificación de Search Console | No |
