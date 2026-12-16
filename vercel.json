@@ -65,6 +65,11 @@
       "permanent": true
     },
     {
+      "source": "/:lang(en|ca)/horario/:num",
+      "destination": "/horario/:num",
+      "permanent": true
+    },
+    {
       "source": "/trenes",
       "destination": "/mapa-trenes",
       "permanent": true

@@ -6,13 +6,15 @@ window.ANDEN_LANG = window.ANDEN_T?.lang || "es";
 window.ANDEN_LOCALE = window.ANDEN_T?.locale || "es-ES";
 (function () {
   const lang = window.ANDEN_LANG;
-  // Rutas que solo existen en español: las páginas legales y la ficha de cada suceso
-  const SOLO_ES = /^\/(api|data|assets|vendor|og|aviso-legal|privacidad|cookies|accesibilidad|fuentes|contacto|huelga-renfe|obras-cercanias|accidente-tren\/|accidente-tren-toledo|incidencia\/|favicon|manifest|sitemap|robots)/;
+  // Rutas que solo existen en español: las páginas legales, la ficha de cada suceso y la de cada tren
+  const SOLO_ES = /^\/(api|data|assets|vendor|og|aviso-legal|privacidad|cookies|accesibilidad|fuentes|contacto|huelga-renfe|obras-cercanias|accidente-tren\/|accidente-tren-toledo|incidencia\/|horario\/|favicon|manifest|sitemap|robots)/;
   window.ANDEN_URL = (p) => (lang === "es" || typeof p !== "string" || !p.startsWith("/") || p.startsWith("//") || SOLO_ES.test(p) || /^\/(en|ca)(\/|$)/.test(p) ? p : `/${lang}${p === "/" ? "" : p}`);
   // Selector de idioma: misma página en el otro idioma
   const base = location.pathname.replace(/^\/(en|ca)(?=\/|$)/, "") || "/";
   document.querySelectorAll("[data-lang-link]").forEach((a) => {
     const l = a.dataset.langLink;
+    // La ficha de cada tren solo existe en español: en otro idioma se va al índice de horarios
+    if (l !== "es" && /^\/horario\//.test(base)) { a.href = `/${l}/horarios`; return; }
     a.href = (l === "es" ? base : `/${l}${base === "/" ? "" : base}`) + location.search + location.hash;
     if (l === lang) a.setAttribute("aria-current", "true");
   });

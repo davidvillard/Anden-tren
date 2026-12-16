@@ -1,6 +1,7 @@
 // Genera las versiones en inglés (/en/) y catalán (/ca/) de las páginas ya publicadas en español.
 // - Cada página se traduce con su diccionario (site/i18n/<idioma>.json) usando scripts/i18n-html.js.
-// - Las páginas legales y la ficha de cada suceso (texto de terceros) solo existen en español.
+// - Las páginas legales, la ficha de cada suceso (texto de terceros) y la de cada tren (/horario/<nº>,
+//   casi todo horas y estaciones; así cada deploy pesa la mitad) solo existen en español.
 // - Todas las páginas llevan sus alternativas de idioma (hreflang) para Google.
 // - El diccionario se publica como /assets/js/i18n-<idioma>.js para lo que se pinta en directo.
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
@@ -10,7 +11,7 @@ import { makeT } from "./i18n-core.js";
 import { translateHtml } from "./i18n-html.js";
 
 export const IDIOMAS = ["en", "ca"];
-const SOLO_ES = /^\/(aviso-legal|privacidad|cookies|accesibilidad|fuentes|contacto|huelga-renfe|obras-cercanias|accidente-tren\/|accidente-tren-toledo|incidencia\/|404|og\/)/;
+const SOLO_ES = /^\/(aviso-legal|privacidad|cookies|accesibilidad|fuentes|contacto|huelga-renfe|obras-cercanias|accidente-tren\/|accidente-tren-toledo|incidencia\/|horario\/|404|og\/)/;
 
 async function walk(dir) {
   const out = [];
